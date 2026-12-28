@@ -820,12 +820,15 @@ html[data-arch-theme="prism"] #hdr-quick-sheet-btn {
   display: none !important;
 }
 
-/* تضمین خوانایی ۱۰۰٪ دکمه‌های انتخاب تم و متون مودال در حالت شب */
-.modal-box {
+/* تضمین خوانایی ۱۰۰٪ دکمه‌های انتخاب تم و متون مودال در حالت شب سافاری آیفون */
+button {
+  color: inherit;
+}
+.modal-box, .s3d-card {
   color: var(--ink);
 }
 .modal-box button:not(.btn-primary):not(.btn-gold):not(.btn-danger) {
-  color: var(--ink);
+  color: var(--ink) !important;
 }
 
 /* جلوگیری از شکستن نامتوازن کلاسه ۱۶ رقمی در کارپوشه و تایم‌لاین */
@@ -950,13 +953,32 @@ html[data-arch-theme="prism"] #hdr-quick-sheet-btn {
     -webkit-overflow-scrolling: touch;
   }
   #tool-slot-finance table {
-    min-width: 540px !important;
+    min-width: 560px !important;
+  }
+  #tool-slot-finance table th,
+  #tool-slot-finance table td:not(:first-child) {
+    white-space: nowrap !important;
   }
   #tool-slot-calculators table {
     min-width: 340px !important;
   }
+  /* نمایش کامل هر دو تب ماشین‌حساب حق‌الوکاله و تمبر در موبایل بدون بریده شدن */
+  #c1-mode-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  #c1-mode-tabs .chip-3d {
+    white-space: normal !important;
+    text-align: center !important;
+  }
+  /* بالا آوردن کارت عملیات سریع در موبایل برای دسترسی فوری در تم کلاسیک */
+  html[data-arch-theme="studio"] .bento-radar { order: 1; }
+  html[data-arch-theme="studio"] .bento-ops { order: 2; }
+  html[data-arch-theme="studio"] .bento-status { order: 3; }
+  html[data-arch-theme="studio"] .bento-recent { order: 4; }
+  html[data-arch-theme="studio"] .bento-bank { order: 5; }
 }
-
 </style>
 </head>
 <body>
@@ -1534,95 +1556,31 @@ function updateHeaderIndicators(){
   }
 }
 
-/* --- Ultra-Fast Dynamic Gemini Engine (Auto-Discovery + 1s Ping + Smart Fallback) --- */
-const STATIC_FALLBACK_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-pro'
-];
-
-async function resolveActiveModelQueue(apiKey, opts = {}) {
-  const cacheKey = 'tayyeb_live_models_v3_' + apiKey.slice(-6);
-  let discovered = null;
+/* --- VPN-Safe Fast Gemini Engine (Direct Active Model + Auto-Discovery Fallback) --- */
+async function discoverLiveFlashModels(apiKey) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
   try {
-    const raw = localStorage.getItem(cacheKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed?.models) && parsed.models.length && (Date.now() - (parsed.ts || 0) < 12 * 3600 * 1000)) {
-        discovered = parsed.models;
-      }
-    }
-  } catch (_e) {}
-
-  if (!discovered) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 4500);
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        const data = await r.json();
-        const valid = (data.models || [])
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => String(m.name || '').replace(/^models\//, ''))
-          .filter(n => {
-            const l = n.toLowerCase();
-            return l.startsWith('gemini-') &&
-              !/embedding|imagen|veo|tts|audio|live|aqa|robotics|computer|vision|1\.0|1\.5|2\.0-flash-exp/.test(l) &&
-              !l.includes('2.0-flash');
-          });
-        if (valid.length) {
-          discovered = valid;
-          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), models: valid })); } catch (_e) {}
-        }
-      }
-    } catch (_e) {
-      clearTimeout(t);
-    }
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) return [];
+    const data = await r.json();
+    return (data.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => {
+        const l = n.toLowerCase();
+        return l.startsWith('gemini-') &&
+          !/embedding|imagen|veo|tts|audio|live|aqa|robotics|computer|vision|1\.0|1\.5|2\.0-flash/.test(l);
+      })
+      .sort((a, b) => {
+        const score = s => (s === 'gemini-3.8-flash' ? 100 : (s.includes('flash') && !s.includes('preview') ? 80 : (s.includes('flash') ? 60 : 30)));
+        return score(b.toLowerCase()) - score(a.toLowerCase());
+      });
+  } catch (_e) {
+    clearTimeout(t);
+    return [];
   }
-
-  const pool = (discovered && discovered.length) ? discovered : STATIC_FALLBACK_MODELS;
-
-  const scoreFast = (name) => {
-    const l = name.toLowerCase();
-    let s = 0;
-    if (l === 'gemini-2.5-flash') s += 1000;
-    else if (l.includes('flash') && !l.includes('lite') && !l.includes('preview')) s += 900;
-    else if (l.includes('flash') && !l.includes('lite')) s += 820;
-    else if (l.includes('flash-lite')) s += 750;
-    else if (l.includes('pro')) s += 500;
-    if (l.includes('3.8') || l.includes('3.5') || l.includes('3.')) s += 40;
-    else if (l.includes('2.5')) s += 35;
-    return s;
-  };
-
-  const scoreHeavy = (name) => {
-    const l = name.toLowerCase();
-    let s = 0;
-    if (l.includes('pro') && !l.includes('preview')) s += 950;
-    else if (l.includes('pro')) s += 880;
-    else if (l.includes('flash') && !l.includes('lite')) s += 840;
-    else if (l.includes('flash-lite')) s += 650;
-    if (l.includes('3.')) s += 40;
-    else if (l.includes('2.5')) s += 35;
-    return s;
-  };
-
-  const sorted = [...pool].sort((a, b) => (opts.heavy ? scoreHeavy(b) - scoreHeavy(a) : scoreFast(b) - scoreFast(a)));
-  const unique = Array.from(new Set([...sorted, ...STATIC_FALLBACK_MODELS]));
-
-  // برای پینگ تست اتصال، سریع‌ترین مدل‌های Flash و Flash-Lite در صدر قرار می‌گیرند
-  if (opts.ping) {
-    const pingFirst = unique.filter(m => m.includes('flash'));
-    return (pingFirst.length ? pingFirst : unique).slice(0, 3);
-  }
-
-  const lastOk = sessionStorage.getItem('tayyeb_fast_ok_model');
-  if (lastOk && unique.includes(lastOk) && !opts.heavy) {
-    return [lastOk, ...unique.filter(m => m !== lastOk)].slice(0, 4);
-  }
-  return unique.slice(0, 4);
 }
 
 async function callGemini(prompt, opts = {}) {
@@ -1632,16 +1590,24 @@ async function callGemini(prompt, opts = {}) {
     throw new Error('کلید API در تنظیمات (⚙️) وارد نشده است.');
   }
 
-  const queue = await resolveActiveModelQueue(apiKey, opts);
+  const keyTag = apiKey.slice(-6);
+  const verifiedKey = 'tayyeb_verified_mdl_v5_' + keyTag;
+
+  // مدل‌های فعال گوگل (بدون مدل‌های منقضی یا آزمایشی سنگین که در نسخه قبل ۴۵ ثانیه وقت تلف می‌کردند)
+  const primaryModels = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const savedMdl = localStorage.getItem(verifiedKey);
+  let queue = (savedMdl && !savedMdl.includes('3.5-flash '))
+    ? [savedMdl, ...primaryModels.filter(m => m !== savedMdl)]
+    : [...primaryModels];
+  queue = Array.from(new Set(queue));
 
   const parts = [{ text: prompt }];
   if (opts.inlineData) parts.push({ inlineData: opts.inlineData });
   const payload = { contents: [{ role: 'user', parts }] };
   if (opts.system) payload.systemInstruction = { parts: [{ text: opts.system }] };
 
-  if (opts.ping) {
-    payload.generationConfig = { maxOutputTokens: 12, temperature: 0 };
-  } else if (opts.search) {
+  // عدم محدود کردن maxOutputTokens به ۱۰ تا مدل‌های Thinking سری ۳ دچار خطا یا پاسخ خالی نشوند
+  if (opts.search) {
     payload.tools = [{ google_search: {} }];
   } else if (opts.schema) {
     payload.generationConfig = { responseMimeType: 'application/json', responseSchema: opts.schema };
@@ -1649,12 +1615,14 @@ async function callGemini(prompt, opts = {}) {
     payload.generationConfig = { responseMimeType: opts.responseMimeType };
   }
 
-  const retryStatuses = new Set([403, 404, 429, 500, 503]);
+  // تایم‌اوت ایمن برای عبور از دست‌دادن اولیه TLS/CORS در VPN ایران (به محض رسیدن پاسخ در ۲-۳ ثانیه بازمی‌گردد)
+  const timeoutMs = (opts.inlineData || opts.heavy) ? 42000 : 22000;
   let lastErr = null;
+  let triedDiscovery = false;
 
-  for (const model of queue) {
+  for (let i = 0; i < queue.length; i++) {
+    const model = queue[i];
     const ctrl = new AbortController();
-    const timeoutMs = opts.ping ? 6500 : (/pro/i.test(model) ? 14000 : 15000);
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1667,24 +1635,33 @@ async function callGemini(prompt, opts = {}) {
       const data = await r.json();
       const errMsg = data?.error?.message || '';
 
-      // اگر خود کلید API اشتباه یا باطل باشد، بلافاصله متوقف شو و مدل‌های بعدی را بیهوده تست نکن
-      if (r.status === 400 && /API key not valid|API_KEY_INVALID|invalid argument/i.test(errMsg) && !/model/i.test(errMsg)) {
-        throw new Error('کلید API معتبر نیست (لطفاً کلید AIzaSy معتبر از Google AI Studio وارد کنید).');
+      if (r.status === 400 && /API key not valid|API_KEY_INVALID/i.test(errMsg)) {
+        throw new Error('کلید API نامعتبر است.');
       }
 
-      if (retryStatuses.has(r.status) || retryStatuses.has(data?.error?.code) || r.status === 400) {
-        if (r.status === 404) {
-          try { localStorage.removeItem('tayyeb_live_models_v3_' + apiKey.slice(-6)); } catch (_e) {}
-        }
+      if ([400, 403, 404, 429, 500, 503].includes(r.status) || [400, 403, 404, 429, 500, 503].includes(data?.error?.code)) {
+        if (localStorage.getItem(verifiedKey) === model) localStorage.removeItem(verifiedKey);
         lastErr = new Error(errMsg || `خطای ${r.status} در مدل ${model}`);
+        // فقط در صورتی که همه مدل‌های اصلی ۴۰۴ دادند، لیست مدل‌های جدید را زنده از گوگل استعلام کن
+        if (i === queue.length - 1 && !triedDiscovery) {
+          triedDiscovery = true;
+          const liveModels = await discoverLiveFlashModels(apiKey);
+          for (const lm of liveModels) {
+            if (!queue.includes(lm)) queue.push(lm);
+          }
+        }
         continue;
       }
 
-      if (data.error) throw new Error(errMsg || 'خطای ارتباط با سرویس هوش مصنوعی');
+      if (data.error) throw new Error(errMsg || 'خطای سرویس هوش مصنوعی');
 
-      sessionStorage.setItem('tayyeb_fast_ok_model', model);
+      try { localStorage.setItem(verifiedKey, model); } catch (_e) {}
       window._lastConnectedModel = model;
-      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+      const cParts = data?.candidates?.[0]?.content?.parts || [];
+      const txt = cParts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('')
+               || cParts.map(p => p.text || '').join('');
+
       if (opts.schema) {
         const clean = txt.replace(/```json|```/gi, '').trim();
         return JSON.parse(clean);
@@ -1693,14 +1670,14 @@ async function callGemini(prompt, opts = {}) {
     } catch (err) {
       clearTimeout(timer);
       if (err.name === 'AbortError') {
-        lastErr = new Error(`پاسخ مدل ${model} بیش از حد طول کشید (VPN خود را بررسی کنید)`);
+        lastErr = new Error(`تایم‌اوت اتصال در مدل ${model} (سرور VPN را عوض کنید)`);
         continue;
       }
-      if (/کلید API معتبر نیست/.test(err.message)) throw err;
+      if (/کلید API نامعتبر است/.test(err.message)) throw err;
       lastErr = err;
     }
   }
-  throw lastErr || new Error('پاسخی از سرور دریافت نشد؛ اتصال اینترنت یا تغییر IP را بررسی کنید.');
+  throw lastErr || new Error('پاسخی از سرور دریافت نشد.');
 }
 
 function openQuickActionsSheet() {
@@ -3215,12 +3192,13 @@ async function testFastGemini(){
   const out = document.getElementById('cfg-test-out'); if(!out) return;
   const typed = document.getElementById('cfg-gkey')?.value.trim();
   if(typed && typed !== getActiveGeminiKey()) saveApiConfig();
-  out.innerHTML = '<span class="opacity-80">⏳ تست پینگ سریع سرور...</span>';
+  out.innerHTML = '<span class="opacity-80">⏳ در حال اتصال مستقیم به سرور...</span>';
   try {
     const t0 = performance.now();
-    const r = await callGemini('پاسخ تک‌کلمه‌ای: متصل', { ping: true });
+    const r = await callGemini('فقط بنویس: متصل شد');
     const ms = Math.round(performance.now() - t0);
-    out.innerHTML = `<b class="text-emerald-600">✅ متصل شد — پینگ: ${ms}ms</b>`;
+    const mdl = window._lastConnectedModel || 'gemini-3.8-flash';
+    out.innerHTML = `<b class="text-emerald-600">✅ ${r.trim() || 'متصل شد'} (${ms}ms — ${mdl})</b>`;
   } catch(e){
     out.innerHTML = `<b class="text-red-500">❌ ${e.message}</b>`;
   }

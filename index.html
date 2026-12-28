@@ -804,6 +804,159 @@ html[data-arch-theme="prism"] .keycap-3d.active {
   html[data-arch-theme="prism"] #view-calendar .lg\:col-span-7 { order: 1; }
 }
 
+
+/* ==========================================================================
+   iOS SAFARI & MOBILE ERGONOMICS PATCH (CLASSIC + PRISM THEMES)
+   Fixes bottom dock crowding, header wrapping, form overflow & night contrast
+   ========================================================================== */
+
+/* حذف کامل گوی شلوغ از داخل داک در تم اول (کلاسیک) در موبایل و دسکتاپ */
+html[data-arch-theme="studio"] #radial-orb-cradle {
+  display: none !important;
+}
+
+/* مخفی کردن دکمه ⚡ هدر در تم دوم (چون تم دوم گوی منشوری گوشه پایین-چپ دارد) */
+html[data-arch-theme="prism"] #hdr-quick-sheet-btn {
+  display: none !important;
+}
+
+/* تضمین خوانایی ۱۰۰٪ دکمه‌های انتخاب تم و متون مودال در حالت شب */
+.modal-box {
+  color: var(--ink);
+}
+.modal-box button:not(.btn-primary):not(.btn-gold):not(.btn-danger) {
+  color: var(--ink);
+}
+
+/* جلوگیری از شکستن نامتوازن کلاسه ۱۶ رقمی در کارپوشه و تایم‌لاین */
+.s3d-item, .s3d-card, .folder-3d {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* --- اصلاحات اختصاصی موبایل و آیفون (< 1024px) --- */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* هدر بالا: جمع‌وجور و تمیز در آیفون */
+  .studio-hdr {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px !important;
+    gap: 6px !important;
+  }
+  .logo-3d {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+  }
+
+  /* داک پایین در آیفون: حذف چرخش سه‌بعدی کج‌کننده سافاری و تبدیل به ۵ تب هم‌قد و تراز */
+  .spatial-dock-wrap {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: 500px !important;
+    perspective: none !important;
+  }
+  .nav-dock {
+    transform: none !important;
+    border-radius: 22px !important;
+    padding: 6px !important;
+    gap: 5px !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  .keycap-3d {
+    min-width: 0 !important;
+    height: 52px !important;
+    padding: 5px 2px !important;
+    border-radius: 14px !important;
+    font-size: 10.5px !important;
+    gap: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    transform: none !important;
+    box-shadow: 0 3px 0 #0B111E, inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  .keycap-3d:hover {
+    transform: none !important;
+  }
+  .keycap-3d:active {
+    transform: translateY(2px) !important;
+  }
+  .keycap-3d.active {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 0 #7C4E0F, 0 0 16px rgba(245, 196, 81, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.85) !important;
+  }
+  .keycap-3d svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* اصلاح گوی منشوری در تم دوم (Prism) روی آیفون تا دکمه‌ها از لبه چپ صفحه بیرون نزنند */
+  html[data-arch-theme="prism"] #radial-orb-cradle {
+    left: 14px !important;
+    right: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html[data-arch-theme="prism"] .orb-btn-3d {
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 18px !important;
+    opacity: 0.92;
+  }
+  html[data-arch-theme="prism"] .orb-sat {
+    left: 0 !important;
+    right: auto !important;
+    margin-left: 0 !important;
+    width: 138px !important;
+    justify-content: flex-start !important;
+    padding: 8px 12px !important;
+  }
+  html[data-arch-theme="prism"] #radial-orb-cradle.open .orb-sat-1 { transform: translate(0px, -58px) scale(1) !important; }
+  html[data-arch-theme="prism"] #radial-orb-cradle.open .orb-sat-2 { transform: translate(0px, -104px) scale(1) !important; }
+  html[data-arch-theme="prism"] #radial-orb-cradle.open .orb-sat-3 { transform: translate(0px, -150px) scale(1) !important; }
+  html[data-arch-theme="prism"] #radial-orb-cradle.open .orb-sat-4 { transform: translate(0px, -196px) scale(1) !important; }
+}
+
+/* --- بهینه‌سازی کارت‌ها، جداول و هدرها در صفحات باریک آیفون (< 640px) --- */
+@media (max-width: 639px) {
+  .s3d-card {
+    padding: 13px !important;
+    border-radius: 19px !important;
+  }
+  .s3d-card-hdr {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    padding-bottom: 8px !important;
+  }
+  .folder-3d {
+    margin-top: 10px !important;
+    padding: 15px 13px 13px !important;
+  }
+  .folder-3d::before {
+    width: 76px !important;
+    height: 10px !important;
+    top: -10px !important;
+  }
+  /* اسکرول نرم افقی برای جدول‌های مالی در آیفون بدون لِه شدن ستون نام موکل */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  #tool-slot-finance table {
+    min-width: 540px !important;
+  }
+  #tool-slot-calculators table {
+    min-width: 340px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -826,6 +979,7 @@ html[data-arch-theme="prism"] .keycap-3d.active {
   </div>
 
   <div class="flex items-center gap-2">
+    <button id="hdr-quick-sheet-btn" onclick="openQuickActionsSheet()" class="btn-3d btn-gold btn-sm" title="اقدام سریع">⚡</button>
     <button onclick="openSearchChatModal()" class="btn-3d btn-soft btn-sm" title="جستجوی سراسری و چت هوشمند">🔍 <span class="hidden md:inline">جستجو و چت</span></button>
     <button id="mode-toggle-btn" onclick="toggleStudioMode()" class="btn-3d btn-soft btn-sm" title="تغییر حالت روز / شب استودیویی">🌙</button>
     <button onclick="openSettingsModal()" class="btn-3d btn-soft btn-sm" title="تنظیمات، نگهداری و همگام‌سازی ابری"><span id="api-dot" class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>⚙️</button>
@@ -867,7 +1021,7 @@ html[data-arch-theme="prism"] .keycap-3d.active {
       <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8l-9 9z"/></svg><span>وظایف</span>
     </div>
     <div class="keycap-3d" data-view="tools" onclick="switchView('tools')">
-      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3h5v2h-5V6zm0 4h5v2h-5v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm0 4h10v2H7v-2z"/></svg><span>ابزارها و مالی</span>
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3h5v2h-5V6zm0 4h5v2h-5v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm0 4h10v2H7v-2z"/></svg><span class="sm:hidden">ابزارها</span><span class="hidden sm:inline">ابزارها و مالی</span>
     </div>
   </nav>
 </div>
@@ -939,14 +1093,14 @@ html[data-arch-theme="prism"] .keycap-3d.active {
   <!-- VIEW 2: CASES (3D TABBED PHYSICAL FOLDERS) -->
   <section id="view-cases" class="view-sec">
     <div class="s3d-card mb-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
         <span class="s3d-title">🗂️ پرونده‌ها</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="cases-count-badge" class="bdg bdg-gold">۰ پرونده</span>
-          <button class="btn-3d btn-gold btn-sm" onclick="openIntakeModal()">🎙️ پذیرش و مشاوره</button>
-          <button class="btn-3d btn-soft btn-sm" onclick="openSanaModal()">📑 ثناخوان</button>
-          <button class="btn-3d btn-primary btn-sm" onclick="openCaseFormModal()">➕ پرونده جدید</button>
-        </div>
+        <span id="cases-count-badge" class="bdg bdg-gold">۰ پرونده</span>
+      </div>
+      <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 mb-3">
+        <button class="btn-3d btn-primary btn-sm" onclick="openCaseFormModal()">➕ پرونده جدید</button>
+        <button class="btn-3d btn-soft btn-sm" onclick="openSanaModal()">📑 ثناخوان</button>
+        <button class="btn-3d btn-gold btn-sm" onclick="openIntakeModal()">🎙️ پذیرش</button>
       </div>
       <input type="text" id="case-search" placeholder="🔍 جستجوی نام موکل، کد ملی، شماره قرارداد الکترونیک، کلاسه ۱۶ رقمی، بایگانی یا شعبه..." oninput="renderCases()">
       <div class="chips-bar" id="case-filter-chips">
@@ -969,11 +1123,11 @@ html[data-arch-theme="prism"] .keycap-3d.active {
   <!-- VIEW 3: INTERACTIVE JALALI CALENDAR -->
   <section id="view-calendar" class="view-sec">
     <div class="s3d-card">
-      <div class="s3d-card-hdr">
-        <span class="s3d-title">📅 تقویم اجرایی جلسات رسیدگی و مواعد</span>
-        <div class="flex gap-2">
+      <div class="s3d-card-hdr !flex-col sm:!flex-row !items-stretch sm:!items-center">
+        <span class="s3d-title">📅 تقویم جلسات و مواعد</span>
+        <div class="grid grid-cols-2 sm:flex gap-2">
           <button class="btn-3d btn-gold btn-sm" onclick="openNewEventModal('',true)">🎙️ ثبت صوتی جلسه</button>
-          <button class="btn-3d btn-primary btn-sm" onclick="openNewEventModal()">➕ ثبت رویداد جدید</button>
+          <button class="btn-3d btn-primary btn-sm" onclick="openNewEventModal()">➕ رویداد جدید</button>
         </div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -1029,8 +1183,8 @@ html[data-arch-theme="prism"] .keycap-3d.active {
       <div class="flex flex-col sm:flex-row gap-2 mb-4">
         <input type="text" id="new-task-title" placeholder="ثبت دستی سریع اقدام یا پیگیری..." class="!mb-0 flex-1">
         <div class="flex gap-2">
-          <input type="text" id="new-task-jdate" placeholder="مهلت شمسی (اختیاری: 1405/02/20)" class="!mb-0 !w-44 text-xs" dir="ltr">
-          <select id="new-task-prio" class="!mb-0 !w-28"><option value="فوری">🔥 فوری</option><option value="عادی" selected>📌 عادی</option><option value="کم">🌱 کم</option></select>
+          <input type="text" id="new-task-jdate" placeholder="مهلت (1405/02/20)" class="!mb-0 flex-1 min-w-0 sm:!w-40 text-xs" dir="ltr">
+          <select id="new-task-prio" class="!mb-0 !w-24 shrink-0"><option value="فوری">🔥 فوری</option><option value="عادی" selected>📌 عادی</option><option value="کم">🌱 کم</option></select>
           <button class="btn-3d btn-primary whitespace-nowrap" onclick="addQuickTask()">➕ افزودن</button>
         </div>
       </div>
@@ -1380,63 +1534,202 @@ function updateHeaderIndicators(){
   }
 }
 
-/* Tiered AI Queue from Smartest Free Model to Lightest across ALL modules */
-async function callGemini(prompt, opts={}){
-  const apiKey = getActiveGeminiKey();
-  if(!apiKey){
-    if(isApiKeyPinLocked()) throw new Error('کلید API با پین‌کد قفل شده است؛ از تنظیمات (⚙️) قفل را باز کنید.');
-    throw new Error('کلید Gemini API در تنظیمات (⚙️) ذخیره نشده است.');
-  }
-  const baseQueue = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-3.1-pro-preview', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-  const lastOk = sessionStorage.getItem('tayyeb_ok_model');
-  const queue = (lastOk && baseQueue.includes(lastOk)) ? [lastOk, ...baseQueue.filter(m => m !== lastOk)] : baseQueue;
+/* --- Ultra-Fast Dynamic Gemini Engine (Auto-Discovery + 1s Ping + Smart Fallback) --- */
+const STATIC_FALLBACK_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro'
+];
 
-  const parts = [{text: prompt}];
-  if(opts.inlineData) parts.push({inlineData: opts.inlineData});
-  const payload = { contents: [{role:'user', parts}] };
-  if(opts.system) payload.systemInstruction = {parts:[{text: opts.system}]};
-  if(opts.search){
-    payload.tools = [{google_search:{}}];
-    // قانون حیاتی: هنگام فعال بودن search، پارامتر responseSchema ارسال نمی‌شود
-  } else if(opts.schema){
+async function resolveActiveModelQueue(apiKey, opts = {}) {
+  const cacheKey = 'tayyeb_live_models_v3_' + apiKey.slice(-6);
+  let discovered = null;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed?.models) && parsed.models.length && (Date.now() - (parsed.ts || 0) < 12 * 3600 * 1000)) {
+        discovered = parsed.models;
+      }
+    }
+  } catch (_e) {}
+
+  if (!discovered) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (r.ok) {
+        const data = await r.json();
+        const valid = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(n => {
+            const l = n.toLowerCase();
+            return l.startsWith('gemini-') &&
+              !/embedding|imagen|veo|tts|audio|live|aqa|robotics|computer|vision|1\.0|1\.5|2\.0-flash-exp/.test(l) &&
+              !l.includes('2.0-flash');
+          });
+        if (valid.length) {
+          discovered = valid;
+          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), models: valid })); } catch (_e) {}
+        }
+      }
+    } catch (_e) {
+      clearTimeout(t);
+    }
+  }
+
+  const pool = (discovered && discovered.length) ? discovered : STATIC_FALLBACK_MODELS;
+
+  const scoreFast = (name) => {
+    const l = name.toLowerCase();
+    let s = 0;
+    if (l === 'gemini-2.5-flash') s += 1000;
+    else if (l.includes('flash') && !l.includes('lite') && !l.includes('preview')) s += 900;
+    else if (l.includes('flash') && !l.includes('lite')) s += 820;
+    else if (l.includes('flash-lite')) s += 750;
+    else if (l.includes('pro')) s += 500;
+    if (l.includes('3.8') || l.includes('3.5') || l.includes('3.')) s += 40;
+    else if (l.includes('2.5')) s += 35;
+    return s;
+  };
+
+  const scoreHeavy = (name) => {
+    const l = name.toLowerCase();
+    let s = 0;
+    if (l.includes('pro') && !l.includes('preview')) s += 950;
+    else if (l.includes('pro')) s += 880;
+    else if (l.includes('flash') && !l.includes('lite')) s += 840;
+    else if (l.includes('flash-lite')) s += 650;
+    if (l.includes('3.')) s += 40;
+    else if (l.includes('2.5')) s += 35;
+    return s;
+  };
+
+  const sorted = [...pool].sort((a, b) => (opts.heavy ? scoreHeavy(b) - scoreHeavy(a) : scoreFast(b) - scoreFast(a)));
+  const unique = Array.from(new Set([...sorted, ...STATIC_FALLBACK_MODELS]));
+
+  // برای پینگ تست اتصال، سریع‌ترین مدل‌های Flash و Flash-Lite در صدر قرار می‌گیرند
+  if (opts.ping) {
+    const pingFirst = unique.filter(m => m.includes('flash'));
+    return (pingFirst.length ? pingFirst : unique).slice(0, 3);
+  }
+
+  const lastOk = sessionStorage.getItem('tayyeb_fast_ok_model');
+  if (lastOk && unique.includes(lastOk) && !opts.heavy) {
+    return [lastOk, ...unique.filter(m => m !== lastOk)].slice(0, 4);
+  }
+  return unique.slice(0, 4);
+}
+
+async function callGemini(prompt, opts = {}) {
+  const apiKey = getActiveGeminiKey();
+  if (!apiKey) {
+    if (isApiKeyPinLocked()) throw new Error('کلید API با پین‌کد قفل است؛ از تنظیمات (⚙️) قفل را باز کنید.');
+    throw new Error('کلید API در تنظیمات (⚙️) وارد نشده است.');
+  }
+
+  const queue = await resolveActiveModelQueue(apiKey, opts);
+
+  const parts = [{ text: prompt }];
+  if (opts.inlineData) parts.push({ inlineData: opts.inlineData });
+  const payload = { contents: [{ role: 'user', parts }] };
+  if (opts.system) payload.systemInstruction = { parts: [{ text: opts.system }] };
+
+  if (opts.ping) {
+    payload.generationConfig = { maxOutputTokens: 12, temperature: 0 };
+  } else if (opts.search) {
+    payload.tools = [{ google_search: {} }];
+  } else if (opts.schema) {
     payload.generationConfig = { responseMimeType: 'application/json', responseSchema: opts.schema };
-  } else if(opts.responseMimeType){
+  } else if (opts.responseMimeType) {
     payload.generationConfig = { responseMimeType: opts.responseMimeType };
   }
 
-  const skipCodes = new Set([400, 403, 404, 429, 503]);
+  const retryStatuses = new Set([403, 404, 429, 500, 503]);
   let lastErr = null;
 
-  for(const model of queue){
+  for (const model of queue) {
     const ctrl = new AbortController();
-    const timeoutMs = /carbon|neon|pro/i.test(model) ? 25000 : 16000;
+    const timeoutMs = opts.ping ? 6500 : (/pro/i.test(model) ? 14000 : 15000);
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload), signal: ctrl.signal
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
       });
       clearTimeout(timer);
       const data = await r.json();
-      if(skipCodes.has(r.status) || skipCodes.has(data?.error?.code)){
-        lastErr = new Error(data?.error?.message || `خطای ${r.status} در مدل ${model}`);
+      const errMsg = data?.error?.message || '';
+
+      // اگر خود کلید API اشتباه یا باطل باشد، بلافاصله متوقف شو و مدل‌های بعدی را بیهوده تست نکن
+      if (r.status === 400 && /API key not valid|API_KEY_INVALID|invalid argument/i.test(errMsg) && !/model/i.test(errMsg)) {
+        throw new Error('کلید API معتبر نیست (لطفاً کلید AIzaSy معتبر از Google AI Studio وارد کنید).');
+      }
+
+      if (retryStatuses.has(r.status) || retryStatuses.has(data?.error?.code) || r.status === 400) {
+        if (r.status === 404) {
+          try { localStorage.removeItem('tayyeb_live_models_v3_' + apiKey.slice(-6)); } catch (_e) {}
+        }
+        lastErr = new Error(errMsg || `خطای ${r.status} در مدل ${model}`);
         continue;
       }
-      if(data.error) throw new Error(data.error.message || 'خطای Gemini API');
-      sessionStorage.setItem('tayyeb_ok_model', model);
+
+      if (data.error) throw new Error(errMsg || 'خطای ارتباط با سرویس هوش مصنوعی');
+
+      sessionStorage.setItem('tayyeb_fast_ok_model', model);
+      window._lastConnectedModel = model;
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if(opts.schema){
-        const clean = txt.replace(/```json|```/gi,'').trim();
+      if (opts.schema) {
+        const clean = txt.replace(/```json|```/gi, '').trim();
         return JSON.parse(clean);
       }
       return txt;
-    } catch(err){
+    } catch (err) {
       clearTimeout(timer);
-      if(err.name === 'AbortError'){ lastErr = new Error(`تایم‌اوت در مدل ${model}`); continue; }
+      if (err.name === 'AbortError') {
+        lastErr = new Error(`پاسخ مدل ${model} بیش از حد طول کشید (VPN خود را بررسی کنید)`);
+        continue;
+      }
+      if (/کلید API معتبر نیست/.test(err.message)) throw err;
       lastErr = err;
     }
   }
-  throw lastErr || new Error('پاسخی از صف مدل‌های Gemini دریافت نشد.');
+  throw lastErr || new Error('پاسخی از سرور دریافت نشد؛ اتصال اینترنت یا تغییر IP را بررسی کنید.');
 }
+
+function openQuickActionsSheet() {
+  openModal('⚡ دسترسی و اقدام سریع', `
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" class="s3d-tile !p-4 flex flex-col items-center gap-2" onclick="closeModal();openNewEventModal('',true)">
+        <span class="text-2xl">🎙️</span>
+        <b class="text-xs sm:text-sm">ثبت صوتی جلسه</b>
+        <span class="text-[11px] opacity-70">افزودن هوشمند به تقویم</span>
+      </button>
+      <button type="button" class="s3d-tile !p-4 flex flex-col items-center gap-2" onclick="closeModal();openVoiceTaskFromOrb()">
+        <span class="text-2xl">📝</span>
+        <b class="text-xs sm:text-sm">دیکته صوتی وظیفه</b>
+        <span class="text-[11px] opacity-70">تفکیک و ثبت کارها</span>
+      </button>
+      <button type="button" class="s3d-tile !p-4 flex flex-col items-center gap-2" onclick="closeModal();openSanaModal()">
+        <span class="text-2xl">📑</span>
+        <b class="text-xs sm:text-sm">اسکن ثناخوان</b>
+        <span class="text-[11px] opacity-70">تحلیل ابلاغیه و دادنامه</span>
+      </button>
+      <button type="button" class="s3d-tile !p-4 flex flex-col items-center gap-2" onclick="closeModal();openIntakeModal()">
+        <span class="text-2xl">⚖️</span>
+        <b class="text-xs sm:text-sm">پذیرش و مشاوره</b>
+        <span class="text-[11px] opacity-70">تشکیل سریع پرونده</span>
+      </button>
+    </div>
+  `);
+}
+
 
 /* --- 7. GOOGLE IDENTITY SERVICES (GIS) SILENT RENEWAL & 8s BACKGROUND AUTO-SYNC --- */
 window._cloudSyncState = { state: 'idle', label: '☁️ آماده اتصال' };
@@ -2472,10 +2765,10 @@ async function renderFinanceModule(preCases, preFins){
         </div>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">کل قراردادهای وکالت</small><strong class="text-sm sm:text-base font-black">${fmt(sumContract)} ریال</strong><div class="text-[10.5px] text-slate-300">${fmt(Math.round(sumContract/10))} تومان</div></div>
-        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">کل دریافتی از موکلین</small><strong class="text-sm sm:text-base font-black text-emerald-300">${fmt(sumPaid)} ریال</strong><div class="text-[10.5px] text-emerald-200">${fmt(Math.round(sumPaid/10))} تومان</div></div>
-        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">هزینه از جیب وکیل</small><strong class="text-sm sm:text-base font-black text-rose-300">${fmt(sumExp)} ریال</strong><div class="text-[10.5px] text-rose-200">${fmt(Math.round(sumExp/10))} تومان</div></div>
-        <div class="p-3 rounded-2xl bg-amber-400/20 border border-amber-300/40"><small class="text-[11px] text-amber-200 block">مانده طلب خالص از موکلین</small><strong class="text-sm sm:text-base font-black text-amber-300">${fmt(sumRem)} ریال</strong><div class="text-[10.5px] text-amber-100">${fmt(Math.round(sumRem/10))} تومان</div></div>
+        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">کل قراردادهای وکالت</small><strong class="text-xs sm:text-base font-black block truncate" dir="ltr">${fmt(sumContract)} ریال</strong><div class="text-[10.5px] text-slate-300">${fmt(Math.round(sumContract/10))} تومان</div></div>
+        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">کل دریافتی از موکلین</small><strong class="text-xs sm:text-base font-black text-emerald-300 block truncate" dir="ltr">${fmt(sumPaid)} ریال</strong><div class="text-[10.5px] text-emerald-200">${fmt(Math.round(sumPaid/10))} تومان</div></div>
+        <div class="p-3 rounded-2xl bg-white/10 border border-white/15"><small class="text-[11px] text-slate-300 block">هزینه از جیب وکیل</small><strong class="text-xs sm:text-base font-black text-rose-300 block truncate" dir="ltr">${fmt(sumExp)} ریال</strong><div class="text-[10.5px] text-rose-200">${fmt(Math.round(sumExp/10))} تومان</div></div>
+        <div class="p-3 rounded-2xl bg-amber-400/20 border border-amber-300/40"><small class="text-[11px] text-amber-200 block">مانده طلب خالص از موکلین</small><strong class="text-xs sm:text-base font-black text-amber-300 block truncate" dir="ltr">${fmt(sumRem)} ریال</strong><div class="text-[10.5px] text-amber-100">${fmt(Math.round(sumRem/10))} تومان</div></div>
       </div>
     </div>
 
@@ -2922,12 +3215,17 @@ async function testFastGemini(){
   const out = document.getElementById('cfg-test-out'); if(!out) return;
   const typed = document.getElementById('cfg-gkey')?.value.trim();
   if(typed && typed !== getActiveGeminiKey()) saveApiConfig();
-  out.textContent = '⏳ در حال بررسی اتصال...';
+  out.innerHTML = '<span class="opacity-80">⏳ تست پینگ سریع سرور...</span>';
   try {
-    const t0 = Date.now(), r = await callGemini('فقط بنویس: متصل شد');
-    out.innerHTML = `<b class="text-emerald-600">✅ پاسخ (${Date.now()-t0}ms): ${r}</b>`;
-  } catch(e){ out.innerHTML = `<b class="text-red-500">❌ ${e.message}</b>`; }
+    const t0 = performance.now();
+    const r = await callGemini('پاسخ تک‌کلمه‌ای: متصل', { ping: true });
+    const ms = Math.round(performance.now() - t0);
+    out.innerHTML = `<b class="text-emerald-600">✅ متصل شد — پینگ: ${ms}ms</b>`;
+  } catch(e){
+    out.innerHTML = `<b class="text-red-500">❌ ${e.message}</b>`;
+  }
 }
+
 function saveAndConnectDrive(){
   const cid = sanitizeGoogleClientId(document.getElementById('cfg-cid').value);
   const em = document.getElementById('cfg-email').value.trim();

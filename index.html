@@ -67,7 +67,7 @@ body { background: var(--bg-grad); background-attachment: fixed; color: var(--in
 
 /* Studio Header */
 .studio-hdr { position: sticky; top: 0; z-index: 40; background: var(--glass-hdr); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-clay); box-shadow: 0 8px 28px -10px rgba(0,0,0,0.12); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.logo-3d { width: 44px; height: 44px; overflow: hidden; padding: 0; border-radius: 15px; background: linear-gradient(145deg, #1F2B3D, #101723); border: 1.5px solid rgba(245, 196, 81, 0.65); box-shadow: 0 6px 16px rgba(0,0,0,0.28), inset 0 1.5px 1px rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.35s var(--spring); }
+.logo-3d { width: 44px; height: 44px; overflow: hidden; padding: 0; overflow: hidden; padding: 0; border-radius: 15px; background: linear-gradient(145deg, #1F2B3D, #101723); border: 1.5px solid rgba(245, 196, 81, 0.65); box-shadow: 0 6px 16px rgba(0,0,0,0.28), inset 0 1.5px 1px rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.35s var(--spring); }
 .logo-3d:hover { transform: rotate(-4deg) scale(1.06); }
 
 /* Soft-3D Clay Cards & Surfaces */
@@ -1387,7 +1387,9 @@ async function callGemini(prompt, opts={}){
     if(isApiKeyPinLocked()) throw new Error('کلید API با پین‌کد قفل شده است؛ از تنظیمات (⚙️) قفل را باز کنید.');
     throw new Error('کلید Gemini API در تنظیمات (⚙️) ذخیره نشده است.');
   }
-  const queue = ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  const baseQueue = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-3.1-pro-preview', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const lastOk = sessionStorage.getItem('tayyeb_ok_model');
+  const queue = (lastOk && baseQueue.includes(lastOk)) ? [lastOk, ...baseQueue.filter(m => m !== lastOk)] : baseQueue;
 
   const parts = [{text: prompt}];
   if(opts.inlineData) parts.push({inlineData: opts.inlineData});
@@ -1407,7 +1409,7 @@ async function callGemini(prompt, opts={}){
 
   for(const model of queue){
     const ctrl = new AbortController();
-    const timeoutMs = model === 'gemini-2.5-pro' ? 25000 : 16000;
+    const timeoutMs = /carbon|neon|pro/i.test(model) ? 25000 : 16000;
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
@@ -1420,6 +1422,7 @@ async function callGemini(prompt, opts={}){
         continue;
       }
       if(data.error) throw new Error(data.error.message || 'خطای Gemini API');
+      sessionStorage.setItem('tayyeb_ok_model', model);
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       if(opts.schema){
         const clean = txt.replace(/```json|```/gi,'').trim();
